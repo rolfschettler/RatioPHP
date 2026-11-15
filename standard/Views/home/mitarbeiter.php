@@ -8,12 +8,22 @@
 // Portalpfad wird hier ausgeschrieben.
 
 use Core\Portal;
+use Core\View;
 
 $eingeloggt = !empty($_COOKIE['jwt_token']);
 $benutzer   = $_COOKIE['jwt_user'] ?? '';
 
 $modulBasis     = Portal::praefix($portal ?? 'mitarbeiter');
 $registrierLink = Portal::registrierung($portal ?? 'mitarbeiter');
+
+// Kacheln der Module (views/components/kachel.php) -- Texte sind Klartext,
+// die Komponente maskiert sie selbst.
+$module = [
+    ['icon' => 'bi-truck',      'titel' => 'Einsätze',             'text' => 'Alle Einsätze als Tabelle anzeigen.',               'href' => $modulBasis . '/einsatz'],
+    ['icon' => 'bi-upload',     'titel' => 'Anmietimport',         'text' => 'JSON-Datei importieren (ANMIET/ANMIETPOS).',        'href' => $modulBasis . '/anmietimport'],
+    ['icon' => 'bi-people',     'titel' => 'Registrierungen',      'text' => 'Portalzugänge und Rollenvorlagen verwalten.',       'href' => $modulBasis . '/registrierungen'],
+    ['icon' => 'bi-ui-checks',  'titel' => 'Kartei-Konfiguration', 'text' => 'Karteien (Formulare) und ihre Felder definieren.', 'href' => $modulBasis . '/kartei-konfiguration'],
+];
 ?>
 <div class="px-3 py-5 py-lg-6">
     <div class="container">
@@ -45,30 +55,11 @@ $registrierLink = Portal::registrierung($portal ?? 'mitarbeiter');
 
                     <h2 class="h6 fw-bold text-uppercase text-muted mt-5 mb-3" style="letter-spacing:.06em;">Module</h2>
                     <div class="row g-3 text-start">
+                        <?php foreach ($module as $modul): ?>
                         <div class="col-12 col-md-6 col-lg-4">
-                            <a href="<?= APP_BASE . $modulBasis ?>/einsatz" class="text-decoration-none d-block p-3 h-100 rounded"
-                               style="background:var(--surface-muted);border:1px solid var(--border-color);color:inherit;">
-                                <i class="bi bi-truck mb-2" style="font-size:1.6rem;color:var(--primary-color-dark);"></i>
-                                <h3 class="h6 fw-bold mb-1" style="color:var(--text-color);">Eins&auml;tze</h3>
-                                <p class="small text-muted mb-0">Alle Eins&auml;tze als Tabelle anzeigen.</p>
-                            </a>
+                            <?= View::komponente('kachel', $modul) ?>
                         </div>
-                        <div class="col-12 col-md-6 col-lg-4">
-                            <a href="<?= APP_BASE . $modulBasis ?>/anmietimport" class="text-decoration-none d-block p-3 h-100 rounded"
-                               style="background:var(--surface-muted);border:1px solid var(--border-color);color:inherit;">
-                                <i class="bi bi-upload mb-2" style="font-size:1.6rem;color:var(--primary-color-dark);"></i>
-                                <h3 class="h6 fw-bold mb-1" style="color:var(--text-color);">Anmietimport</h3>
-                                <p class="small text-muted mb-0">JSON-Datei importieren (ANMIET/ANMIETPOS).</p>
-                            </a>
-                        </div>
-                        <div class="col-12 col-md-6 col-lg-4">
-                            <a href="<?= APP_BASE . $modulBasis ?>/registrierungen" class="text-decoration-none d-block p-3 h-100 rounded"
-                               style="background:var(--surface-muted);border:1px solid var(--border-color);color:inherit;">
-                                <i class="bi bi-people mb-2" style="font-size:1.6rem;color:var(--primary-color-dark);"></i>
-                                <h3 class="h6 fw-bold mb-1" style="color:var(--text-color);">Registrierungen</h3>
-                                <p class="small text-muted mb-0">Portalzug&auml;nge und Rollenvorlagen verwalten.</p>
-                            </a>
-                        </div>
+                        <?php endforeach; ?>
                     </div>
 
                 <?php else: ?>

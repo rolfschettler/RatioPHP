@@ -280,6 +280,37 @@ Altbestand mit `typ='fahrer'` und leerem `personalzeichen` der `username`).
 Grundsatz fuer weitere Fahrermodule: eigene Abfragen ueber lokale Endpunkte,
 Identitaet nur aus dem Token.
 
+### Kartei-Konfiguration (Mitarbeiterportal)
+
+`/mitarbeiter/kartei-konfiguration` (`KarteiKonfigurationController`) definiert
+Karteien = Formulare, die spaeter als Einladung an Adressen gehen. PHP-Nachbau
+der gleichnamigen Angular-Seite (`D:\angular\RATIOserver`) -- gleiche
+Endpunkte, beide Fassungen arbeiten auf denselben Daten. Strategie seit
+2026-11-15: Portale werden bevorzugt in PHP entwickelt, Angular-Features
+werden nachgebaut statt eingebettet.
+
+- Links alle Karteien (`FORM_KARTEI`), rechts die Felder der gewaehlten
+  (`FORM_PAT_PROPERTY`). Auswahl per `?kartei=<id>`, offenes Feld-Formular
+  per `&feld=<id>` bzw. `&feld=neu`, Vorgabe-Bereich fuer neu per `&zuletzt=`.
+- Endpunkte ausschliesslich `/fragebogen/*` (`DataModulFragebogenClass.pas`):
+  `getkartei`, `insert|update|delete|copykartei`, `getpropertiesforkartei`
+  (liefert `inuse` = Anzahl gespeicherter Werte), `insert|update|deleteproperty`.
+  `insert*` und `copykartei` antworten mit der neuen `id`.
+- Felder gruppiert nach `bereich` (Reihenfolge des ersten Vorkommens), in der
+  Gruppe nach `sortierung` -- wie in Angular.
+- Schnellbearbeitung von Bereich/Sortierung: je Wert ein kleines Formular,
+  das bei `change` selbst absendet (`feld-schnell`), danach PRG mit
+  `#feld-<id>`. Erst ab `lg` sichtbar, darunter ueber das Bearbeiten-Formular.
+- Feld-Formular mit Eingabefehler: die Seite wird direkt wieder gerendert
+  (kein Redirect), damit die Eingaben erhalten bleiben.
+- **Systemfelder (`system = 1`) prueft PHP selbst** (`ladeFeld()`), bevor
+  der Endpunkt gefragt wird: der antwortet mit HTTP 403, und das wuerde von
+  `Core\Fehler` als Systemfehler "Berechtigung fehlt" gemeldet --
+  irrefuehrend. Gleiches gilt fuer ein nicht (mehr) vorhandenes Feld (404).
+- `sortierung` nur >= 0 (`Core\Pruefung::ganzzahl` kennt keine negativen
+  Zahlen; Delphi wuerde sie annehmen). `options` ist ein BLOB -- daher ohne
+  Laengengrenze.
+
 ---
 
 ## Routenkonventionen und Portalgrenzen
@@ -1843,6 +1874,33 @@ Abgefragt ueber den `header`-Block (`"fields":"*"`) bzw. `RDB$RELATION_FIELDS`:
 | EINSATZ | fahrer1, fahrzeug | 30 |
 | EINSATZ | bezeichnung | 120 |
 | EINSATZ | dienstnr | 10 |
+| FORM_KARTEI | karteiname | 80 |
+| FORM_KARTEI | beschreibung | 255 |
+| FORM_PAT_PROPERTY | label | 255 |
+| FORM_PAT_PROPERTY | proptyp | 3 |
+| FORM_PAT_PROPERTY | bereich | 60 |
+| FORM_PAT_PROPERTY | options | BLOB (keine Grenze) |
+
+### Datenbankinformationen per isql
+
+Feldlaengen, Metadaten und Bestandsdaten IMMER per `isql` holen -- und
+ausschliesslich gegen die Datenbank aus Section `[DB]` der
+`config.ini`, aufgerufen ueber den **relativen** Pfad vom Projektverzeichnis
+aus (damit es auf jedem Rechner gleich funktioniert). Keine andere Datenbank.
+
+```bash
+INI=../../Apache24/cgi-config/config.ini
+get(){ awk -F= -v k="$1" '/^\[/{s=$0} s=="[DB]" && $1==k {sub(/\r$/,"",$2); print $2}' "$INI"; }
+isql -u "$(get username)" -p "$(get password)" "$(get server)/$(get port):$(get database)" <<'SQL'
+SELECT CAST(rf.RDB$FIELD_NAME AS VARCHAR(31)) AS feld, f.RDB$FIELD_LENGTH AS laenge
+FROM RDB$RELATION_FIELDS rf JOIN RDB$FIELDS f ON f.RDB$FIELD_NAME = rf.RDB$FIELD_SOURCE
+WHERE rf.RDB$RELATION_NAME = 'FORM_KARTEI';
+SQL
+```
+
+- Passwort und die weiteren Secrets der `config.ini` (`jwt_secret`, KI-Token)
+  nie ausgeben oder in Dateien uebernehmen.
+- InterBase kennt kein `TRIM()` -- Systemspalten mit `CAST(.. AS VARCHAR(n))`.
 
 ### Abgleich Formularfeld -> Spalte
 
@@ -1864,6 +1922,7 @@ Alle Registrierungsgrenzen stehen in `RegistrierungController::FELDER`
 | `login_password` | 20 | USERS.passwort | `max_zeichen` -- geprueft in `pruefeMitarbeiter()` |
 | `password`, `password_wdh` | 72 Bytes | Bcrypt | `min_bytes`, `max_bytes`, `gleich` |
 | `kennziffer` | 10 Ziffern | ADRESSEN.kennziffer (ftinteger) | `ganzzahl`, `max_zeichen` |
+| Kartei-Konfiguration | 80 / 255 / 255 / 60 | FORM_KARTEI bzw. FORM_PAT_PROPERTY | `KarteiKonfigurationController::KARTEI_FELDER`, `FELD_FELDER` |
 | `anrede` | Whitelist | `ANREDEN` (max 7 Zeichen < 20) | `auswahl` |
 | Einsatz-Filter | 61 / 30 / 120 | durchsuchte EINSATZ-Spalten | keine -- reine Anzeigefilter, kein Insert |
 

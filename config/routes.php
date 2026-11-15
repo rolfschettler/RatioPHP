@@ -82,6 +82,16 @@ $router->add('/mitarbeiter/registrierungen/vorlage-anlegen',  'Standard\Controll
 $router->add('/mitarbeiter/registrierungen/vorlage-speichern','Standard\Controllers\RegistrierungsverwaltungController', 'vorlageSpeichern');
 $router->add('/mitarbeiter/registrierungen/vorlage-loeschen', 'Standard\Controllers\RegistrierungsverwaltungController', 'vorlageLoeschen');
 
+// Kartei-Konfiguration -- geschuetzt, Karteien (FORM_KARTEI) und ihre Felder
+// (FORM_PAT_PROPERTY) ueber /fragebogen/. Nachbau der Angular-Seite.
+$router->add('/mitarbeiter/kartei-konfiguration',                  'Standard\Controllers\KarteiKonfigurationController', 'index');
+$router->add('/mitarbeiter/kartei-konfiguration/kartei-speichern', 'Standard\Controllers\KarteiKonfigurationController', 'karteiSpeichern');
+$router->add('/mitarbeiter/kartei-konfiguration/kartei-kopieren',  'Standard\Controllers\KarteiKonfigurationController', 'karteiKopieren');
+$router->add('/mitarbeiter/kartei-konfiguration/kartei-loeschen',  'Standard\Controllers\KarteiKonfigurationController', 'karteiLoeschen');
+$router->add('/mitarbeiter/kartei-konfiguration/feld-speichern',   'Standard\Controllers\KarteiKonfigurationController', 'feldSpeichern');
+$router->add('/mitarbeiter/kartei-konfiguration/feld-schnell',     'Standard\Controllers\KarteiKonfigurationController', 'feldSchnell');
+$router->add('/mitarbeiter/kartei-konfiguration/feld-loeschen',    'Standard\Controllers\KarteiKonfigurationController', 'feldLoeschen');
+
 // ---------------------------------------------------------------------------
 // Fahrerportal -- Einstieg per URL, Login laeuft ueber das Modal
 // ---------------------------------------------------------------------------
