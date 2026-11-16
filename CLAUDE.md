@@ -310,6 +310,34 @@ werden nachgebaut statt eingebettet.
 - `sortierung` nur >= 0 (`Core\Pruefung::ganzzahl` kennt keine negativen
   Zahlen; Delphi wuerde sie annehmen). `options` ist ein BLOB -- daher ohne
   Laengengrenze.
+- Je Kartei im Aktionsmenue ein Link zur Fragebogen-Auswertung.
+
+### Fragebogen-Auswertung (Mitarbeiterportal)
+
+`/mitarbeiter/fragebogen-auswertung` (`FragebogenAuswertungController`, nur
+GET) zeigt je Feld einer Kartei die Verteilung der Antworten.
+
+- Datenmodell: FORM_KARTEI_HISTORY = ein ausgestellter Fragebogen (`datum`,
+  `received` = vom Gast abgeschlossen), FORM_KARTEI_CONTENT = je Bogen und
+  Feld ein Wert (`content`, VARCHAR 255).
+- Auswahl in der Toolbar: `?kartei=`, `?tag=YYYY-MM-DD` (nur Tage, an denen
+  Boegen der Kartei ausgestellt wurden -- Whitelist, sonst „Alle Daten“),
+  `?umfang=abgeschlossen` (Default: alle mit mindestens einer Antwort).
+- Datenquelle: Karteien/Felder ueber `/fragebogen/*`, Boegen und Antworten
+  ueber `/select` -- es gibt keinen `/fragebogen`-Endpunkt fuer Antworten.
+- **Tagesfilter als Bereich** `datum >= Tag 00:00 AND datum < Folgetag 00:00`:
+  die Datenbank laeuft in SQL-Dialekt 1, `DATE` ist dort ein Zeitstempel und
+  `CAST(.. AS DATE)` schneidet die Uhrzeit NICHT ab (live verifiziert
+  2026-11-16).
+- Werteformate (`DataModulPublicClass.pas`): CHK `1`/`0`, RDO/SEL eine Option,
+  MUL kommagetrennt, NUM mit Punkt, DAT `YYYY-MM-DD`, TXT frei.
+- Darstellung: RDO/SEL/CHK/MUL Balken je Option in der Reihenfolge der
+  Optionsliste (auch 0), Werte ausserhalb der Liste extra markiert; NUM mit
+  Min/Max/Mittelwert/Median, DAT mit fruehestem/spaetestem Datum; TXT als
+  aufklappbare Liste, gleiche Texte zusammengefasst. Prozent bezogen auf die
+  Boegen, die das Feld beantwortet haben. Balken: `views/components/verteilungsbalken.php`.
+- `PROPTYPEN`, `OHNE_BEREICH`, `MODUL` und `gruppiere()` kommen aus
+  `KarteiKonfigurationController` (public) -- nicht kopieren.
 
 ---
 

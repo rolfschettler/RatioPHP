@@ -23,6 +23,7 @@ $module = [
     ['icon' => 'bi-upload',     'titel' => 'Anmietimport',         'text' => 'JSON-Datei importieren (ANMIET/ANMIETPOS).',        'href' => $modulBasis . '/anmietimport'],
     ['icon' => 'bi-people',     'titel' => 'Registrierungen',      'text' => 'Portalzugänge und Rollenvorlagen verwalten.',       'href' => $modulBasis . '/registrierungen'],
     ['icon' => 'bi-ui-checks',  'titel' => 'Kartei-Konfiguration', 'text' => 'Karteien (Formulare) und ihre Felder definieren.', 'href' => $modulBasis . '/kartei-konfiguration'],
+    ['icon' => 'bi-bar-chart',  'titel' => 'Fragebogen-Auswertung', 'text' => 'Verteilung der Antworten je Kartei auswerten.',    'href' => $modulBasis . '/fragebogen-auswertung'],
 ];
 ?>
 <div class="px-3 py-5 py-lg-6">

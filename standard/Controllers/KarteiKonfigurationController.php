@@ -43,7 +43,7 @@ class KarteiKonfigurationController extends BaseController
     private const PORTAL = 'mitarbeiter';
 
     /** Pfad des Moduls unterhalb des Portal-Praefix. */
-    private const MODUL = '/kartei-konfiguration';
+    public const MODUL = '/kartei-konfiguration';
 
     /** Spalten von FORM_KARTEI (Whitelist KARTEI_LESEN im Endpunkt). */
     private const KARTEI_LISTE = ['id', 'karteiname', 'beschreibung'];
@@ -52,7 +52,7 @@ class KarteiKonfigurationController extends BaseController
      * Arten eines Feldes (FORM_PAT_PROPERTY.proptyp, VARCHAR(3)) mit Label
      * und Bootstrap-Icon -- dieselbe Liste wie in Angular (PROPTYP_OPTIONEN).
      */
-    private const PROPTYPEN = [
+    public const PROPTYPEN = [
         'TXT' => ['label' => 'Textfeld',                'icon' => 'bi-fonts'],
         'NUM' => ['label' => 'Zahlenfeld',              'icon' => 'bi-123'],
         'DAT' => ['label' => 'Datumsfeld',              'icon' => 'bi-calendar-date'],
@@ -66,7 +66,7 @@ class KarteiKonfigurationController extends BaseController
     private const PROPTYP_MIT_OPTIONEN = ['RDO', 'SEL', 'MUL'];
 
     /** Bezeichnung der Gruppe fuer Felder ohne Bereich. */
-    private const OHNE_BEREICH = '– ohne Bereich –';
+    public const OHNE_BEREICH = '– ohne Bereich –';
 
     /** Wert von ?feld= fuer das Formular "neues Feld". */
     private const FELD_NEU = 'neu';
@@ -408,7 +408,7 @@ class KarteiKonfigurationController extends BaseController
             'page_header'   => $this->buildKopf(count($karteien)),
             'karteien'      => $karteien,
             'gewaehlt'      => $gewaehlt,
-            'gruppen'       => $felder !== null ? $this->gruppiere($felder) : [],
+            'gruppen'       => $felder !== null ? self::gruppiere($felder) : [],
             'felderFehler'  => $gewaehlt !== null && $felder === null,
             'proptypen'     => self::PROPTYPEN,
             'mitOptionen'   => self::PROPTYP_MIT_OPTIONEN,
@@ -421,6 +421,7 @@ class KarteiKonfigurationController extends BaseController
             'karteiFelder'  => self::KARTEI_FELDER,
             'feldFelder'    => $this->feldFelder(),
             'modul_url'     => Portal::praefix(self::PORTAL) . self::MODUL,
+            'auswertung_url'=> Portal::praefix(self::PORTAL) . FragebogenAuswertungController::MODUL,
         ]);
     }
 
@@ -550,7 +551,7 @@ class KarteiKonfigurationController extends BaseController
      *
      * @return array<int, array{bereich:?string, felder:array}>
      */
-    private function gruppiere(array $felder): array
+    public static function gruppiere(array $felder): array
     {
         $gruppen = [];
         foreach ($felder as $f) {

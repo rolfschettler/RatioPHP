@@ -92,6 +92,10 @@ $router->add('/mitarbeiter/kartei-konfiguration/feld-speichern',   'Standard\Con
 $router->add('/mitarbeiter/kartei-konfiguration/feld-schnell',     'Standard\Controllers\KarteiKonfigurationController', 'feldSchnell');
 $router->add('/mitarbeiter/kartei-konfiguration/feld-loeschen',    'Standard\Controllers\KarteiKonfigurationController', 'feldLoeschen');
 
+// Fragebogen-Auswertung -- geschuetzt, Verteilung der Antworten je Feld einer
+// Kartei. Boegen und Antworten ueber /select (kein /fragebogen-Endpunkt dafuer).
+$router->add('/mitarbeiter/fragebogen-auswertung', 'Standard\Controllers\FragebogenAuswertungController', 'index');
+
 // ---------------------------------------------------------------------------
 // Fahrerportal -- Einstieg per URL, Login laeuft ueber das Modal
 // ---------------------------------------------------------------------------

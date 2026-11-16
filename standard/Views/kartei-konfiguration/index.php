@@ -25,6 +25,7 @@ use Core\View;
 /** @var string     $zuletzt      zuletzt gespeicherter Bereich (Vorgabe fuer neu) */
 /** @var array      $feldFelder   Feld-Definitionen des Feld-Formulars */
 /** @var string     $modul_url    Modulpfad ohne APP_BASE */
+/** @var string     $auswertung_url Pfad der Fragebogen-Auswertung ohne APP_BASE */
 
 $h = static fn($v): string => htmlspecialchars((string)($v ?? ''), ENT_QUOTES);
 
@@ -152,6 +153,11 @@ $feldFormular = static function (?int $id) use ($h, $formularWerte, $feldFelder,
                                         <i class="bi bi-copy me-2"></i>Kartei kopieren
                                     </button>
                                 </form>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="<?= APP_BASE . $h($auswertung_url) ?>?kartei=<?= $id ?>">
+                                    <i class="bi bi-bar-chart me-2"></i>Auswertung
+                                </a>
                             </li>
                             <li>
                                 <button type="button" class="dropdown-item text-danger"
