@@ -757,6 +757,54 @@ einer neuen Pattern-Version erneut einarbeiten. Getestet: Set-Cookie ueber HTTP 
 `HttpOnly; SameSite=Strict`, ueber HTTPS zusaetzlich `Secure`; die Sitzung bleibt
 ueber Requests erhalten; eine erfundene ID wird durch eine neue ersetzt.
 
+### Sicherheits-Header und SRI
+
+`index.php` setzt direkt nach `session_start()` fuer JEDE Antwort (Seiten,
+Fehlerseiten, JSON):
+
+| Header | Wirkung |
+|---|---|
+| `Content-Security-Policy: frame-ancestors 'none'` | keine Seite darf die App in einen Frame laden (Clickjacking, z.B. untergeschobener Klick auf „Löschen“) |
+| `X-Frame-Options: DENY` | dasselbe fuer Browser, die `frame-ancestors` nicht kennen |
+| `X-Content-Type-Options: nosniff` | Browser nimmt den Content-Type beim Wort, z.B. JSON wird nie als Skript ausgefuehrt |
+
+- Die CSP enthaelt **bewusst nur** `frame-ancestors` -- sie schraenkt Skripte
+  und Styles nicht ein. Eine volle CSP ist zurueckgestellt: Inline-Skripte und
+  `onclick`/`onchange` braeuchten Nonces, und mit `cdn.jsdelivr.net` in
+  `script-src` waere sie leicht zu umgehen. Erst sinnvoll, wenn Bootstrap
+  lokal unter `public/` liegt.
+- Nichts bettet die App in einen Frame ein (auch Angular nicht), deshalb
+  `'none'`/`DENY` statt `'self'`. Muss das einmal sein: beide Header auf
+  `'self'` bzw. `SAMEORIGIN` umstellen, nie entfernen.
+- Statische Dateien unter `public/` liefert Apache direkt aus -- sie bekommen
+  die Header nicht. Unkritisch: dort liegt nur CSS.
+- Abweichung von `ClaudeCodePatterns/index-example.php`, bewusst.
+
+**SRI an den CDN-Einbindungen:** jede Datei von `cdn.jsdelivr.net` in
+`views/layout.php` traegt `integrity="sha384-..."` und
+`crossorigin="anonymous"`. Liefert das CDN eine veraenderte Datei, verwirft
+der Browser sie, statt fremden Code in allen Portalen auszufuehren.
+
+- Neue Version = neuer Hash. Hash IMMER aus der Datei berechnen, nie aus
+  einer fremden Seite abschreiben:
+  ```bash
+  curl -sSf https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js \
+    | openssl dgst -sha384 -binary | openssl base64 -A
+  ```
+  und gegen eine zweite Quelle pruefen (Bootstrap veroeffentlicht die Hashes
+  in seiner Doku; sonst die Datei aus dem npm-Tarball von
+  `registry.npmjs.org`).
+- Ein falscher Hash zeigt sich sofort: die Seite erscheint ohne Bootstrap,
+  die Konsole meldet „Failed to find a valid digest“.
+- Stand 2026-12-02: Bootstrap 5.3.3 (CSS und JS stimmen mit der offiziellen
+  Doku ueberein), Bootstrap-Icons 1.11.3 (gegen den npm-Tarball geprueft).
+
+Getestet am 2026-12-02: die drei Header auf `/`, `/mitarbeiter`, `/fahrer`,
+einer 404-Seite und einer JSON-Antwort; im Browser laden alle drei
+CDN-Dateien mit SRI ohne Konsolenfehler, das Login-Modal oeffnet sich. Eine
+Datei mit falschem Hash wird abgewiesen, ein Frame auf die App mit
+`frame-ancestors 'none'` blockiert.
+
 ### CSRF-Schutz: Herkunftspruefung im Router
 
 Ein schreibender Request (alles ausser GET, HEAD, OPTIONS) muss von dieser
@@ -2152,8 +2200,8 @@ Primaerfarbe (Blau, Gruen, Violett) bleibt `--on-primary` Weiss.
 Fuer Details siehe `ClaudeCodePatterns/layout-pattern.md`.
 
 **Abweichung vom Pattern -- bewusst und nicht zurueckzubauen:**
-`views/layout.php` weicht in fuenf Punkten von `ClaudeCodePatterns/layout.php` ab,
-weil das Pattern die Portalstruktur und die Fehlerbehandlung nicht kennt:
+`views/layout.php` weicht in sechs Punkten von `ClaudeCodePatterns/layout.php` ab,
+weil das Pattern die Portalstruktur, die Fehlerbehandlung und SRI nicht kennt:
 
 1. Der Header-Block ist durch `include VIEW_PATH . '/components/header.php'` ersetzt.
 2. Das Login-Modal ist ohne Bedingung eingebunden -- jedes Portal hat ein Login,
@@ -2163,6 +2211,8 @@ weil das Pattern die Portalstruktur und die Fehlerbehandlung nicht kennt:
    (reservierter Systemfehler-Bereich).
 5. Nach dem Login-Modal: `include VIEW_PATH . '/components/fehler-dialog.php'`
    -- muss das letzte Modal sein (siehe Abschnitt Fehlerbehandlung).
+6. Jede CDN-Einbindung traegt `integrity` und `crossorigin="anonymous"`
+   (siehe Abschnitt **Auth / Token**, „Sicherheits-Header und SRI“).
 
 Ebenso weicht `core/Router.php` deutlich ab -- das Pattern kennt keine Portale:
 
@@ -2177,7 +2227,7 @@ Ebenso weicht `core/Router.php` deutlich ab -- das Pattern kennt keine Portale:
 
 Dazu kommt `core/Auth.php` -- eine Datei, die es im Pattern nicht gibt.
 
-Beim Uebernehmen einer neuen Pattern-Version diese fuenf Layout-Punkte und alle
+Beim Uebernehmen einer neuen Pattern-Version diese sechs Layout-Punkte und alle
 fuenf Router-Punkte erneut einarbeiten -- nicht das Pattern blind ueberkopieren.
 
 ### Layout-Variablen
