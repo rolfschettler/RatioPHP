@@ -56,9 +56,11 @@ $kacheln = [
 
                     <?php // portal=fahrer ist Pflicht -- ohne den Parameter landet
                           // der Logout im Kundenportal (Default aus Core\Portal). ?>
-                    <a href="<?= APP_BASE ?>/logout?portal=fahrer" class="btn btn-outline-secondary w-100 mt-4">
-                        <i class="bi bi-box-arrow-right me-1"></i>Abmelden
-                    </a>
+                    <form method="POST" action="<?= APP_BASE ?>/logout?portal=fahrer" class="m-0">
+                        <button type="submit" class="btn btn-outline-secondary w-100 mt-4">
+                            <i class="bi bi-box-arrow-right me-1"></i>Abmelden
+                        </button>
+                    </form>
 
                 <?php else: ?>
 

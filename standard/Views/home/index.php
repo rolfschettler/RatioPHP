@@ -37,9 +37,11 @@ $adresseLink    = Portal::praefix($portal ?? Portal::DEFAULT) . '/adresse';
                         Sie sind als <strong style="color:var(--primary-color-dark);"><?= htmlspecialchars($benutzer) ?></strong>
                         angemeldet.
                     </p>
-                    <a href="<?= APP_BASE ?>/logout?portal=kunde" class="btn btn-lg fw-semibold btn-app-primary">
-                        <i class="bi bi-box-arrow-right me-1"></i>Abmelden
-                    </a>
+                    <form method="POST" action="<?= APP_BASE ?>/logout?portal=kunde" class="m-0">
+                        <button type="submit" class="btn btn-lg fw-semibold btn-app-primary">
+                            <i class="bi bi-box-arrow-right me-1"></i>Abmelden
+                        </button>
+                    </form>
 
                     <div class="row g-3 text-start justify-content-center mt-5">
                         <div class="col-12 col-md-6">

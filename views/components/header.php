@@ -52,9 +52,12 @@ $logoutLink  = '/logout?portal=' . rawurlencode($portal);
                 </a>
                 <ul class="dropdown-menu dropdown-menu-end">
                     <li>
-                        <a class="dropdown-item" href="<?= APP_BASE . $logoutLink ?>">
-                            <i class="bi bi-box-arrow-right me-2"></i>Abmelden
-                        </a>
+                        <?php // Abmelden nur per POST (AuthController::logout) ?>
+                        <form method="POST" action="<?= APP_BASE . $logoutLink ?>" class="m-0">
+                            <button type="submit" class="dropdown-item">
+                                <i class="bi bi-box-arrow-right me-2"></i>Abmelden
+                            </button>
+                        </form>
                     </li>
                 </ul>
             </li>
