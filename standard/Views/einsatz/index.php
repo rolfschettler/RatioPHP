@@ -21,24 +21,36 @@ $fmt = static function (?string $val): string {
 
 // Treffer im Text mit <mark> umhuellen. Gibt fertiges, escaptes HTML zurueck.
 // Originalschreibweise bleibt erhalten, Suche ist case-insensitive.
+// Gesucht wird im ROHTEXT, escaped wird jedes Teilstueck einzeln -- sonst
+// traefe der Begriff Entities wie &amp; und Sonderzeichen nie.
 $highlight = static function (?string $text, string $term): string {
     $t = (string)($text ?? '');
     if ($t === '') {
         return '&ndash;';
     }
-    $safe = htmlspecialchars($t, ENT_QUOTES);
     if ($term === '') {
-        return $safe;
+        return htmlspecialchars($t, ENT_QUOTES);
     }
-    $escaped = preg_quote($term, '/');
-    return preg_replace("/({$escaped})/i", '<mark>$1</mark>', $safe);
+    $teile = preg_split('/(' . preg_quote($term, '/') . ')/iu', $t, -1, PREG_SPLIT_DELIM_CAPTURE);
+    if ($teile === false) {
+        // z.B. kein gueltiges UTF-8 -- dann ohne Markierung
+        return htmlspecialchars($t, ENT_QUOTES);
+    }
+    $html = '';
+    foreach ($teile as $i => $teil) {
+        // ungerade Indizes sind die Treffer (Delimiter)
+        $html .= $i % 2 === 1
+            ? '<mark>' . htmlspecialchars($teil, ENT_QUOTES) . '</mark>'
+            : htmlspecialchars($teil, ENT_QUOTES);
+    }
+    return $html;
 };
 
 // Sortier-Link fuer den Tabellenkopf -- behaelt alle aktiven Filter (GET) bei.
 $sortLink = static function (string $col) use ($sortCol, $sortDir, $modul_url): string {
     $newDir = ($col === $sortCol && $sortDir === 1) ? 'desc' : 'asc';
     $params = array_merge($_GET, ['sortcol' => $col, 'sortdir' => $newDir]);
-    return APP_BASE . $modul_url . '?' . http_build_query($params);
+    return htmlspecialchars(APP_BASE . $modul_url . '?' . http_build_query($params), ENT_QUOTES);
 };
 
 // Sortier-Pfeil fuer die aktive Spalte.
