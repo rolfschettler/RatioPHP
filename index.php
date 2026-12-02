@@ -25,6 +25,19 @@ session_set_cookie_params([
 ini_set('session.use_strict_mode', '1');
 session_start();
 
+// Sicherheits-Header fuer JEDE Antwort dieser Anwendung (Seiten, Fehlerseiten,
+// JSON). Abweichung von ClaudeCodePatterns/index-example.php, bewusst.
+//   frame-ancestors 'none'  keine fremde Seite darf die App in einen Frame
+//                           laden (Clickjacking). X-Frame-Options fuer
+//                           Browser, die die CSP-Direktive nicht kennen.
+//                           Die CSP enthaelt bewusst NUR frame-ancestors --
+//                           Skripte und Styles schraenkt sie nicht ein.
+//   nosniff                 Browser nimmt den Content-Type beim Wort und
+//                           fuehrt z.B. eine JSON-Antwort nie als Skript aus.
+header("Content-Security-Policy: frame-ancestors 'none'");
+header('X-Frame-Options: DENY');
+header('X-Content-Type-Options: nosniff');
+
 // ============================================================================
 // 2. Konstanten definieren
 // ============================================================================
