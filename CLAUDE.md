@@ -739,6 +739,24 @@ Nach dem Login werden ZWEI Cookies gesetzt:
 | `jwt_token` | JWT-Token | `true` | API-Authentifizierung, sicher gegen XSS |
 | `jwt_user` | Benutzername | `false` | Anzeige im Header (kein sensitiver Inhalt) |
 
+### Sitzungscookie (PHPSESSID)
+
+Die PHP-Sitzung traegt **keine Anmeldung** (die liegt im Cookie `jwt_token`),
+nur Meldungen und das Einmal-Token des Anmietimports. Trotzdem wird ihr Cookie in
+`index.php` vor `session_start()` wie die Token-Cookies abgesichert:
+
+| Einstellung | Wirkung |
+|---|---|
+| `httponly` | kein Zugriff per Skript |
+| `samesite=Strict` | wird von fremden Seiten nie mitgesendet |
+| `secure` | nur bei direkt in diesem Apache terminiertem HTTPS (wie `istHttps()`, nie mit `isset()`) |
+| `session.use_strict_mode=1` | PHP uebernimmt keine vom Client erfundene Sitzungs-ID |
+
+Abweichung von `ClaudeCodePatterns/index-example.php`, bewusst: beim Uebernehmen
+einer neuen Pattern-Version erneut einarbeiten. Getestet: Set-Cookie ueber HTTP mit
+`HttpOnly; SameSite=Strict`, ueber HTTPS zusaetzlich `Secure`; die Sitzung bleibt
+ueber Requests erhalten; eine erfundene ID wird durch eine neue ersetzt.
+
 ### CSRF-Schutz: Herkunftspruefung im Router
 
 Ein schreibender Request (alles ausser GET, HEAD, OPTIONS) muss von dieser

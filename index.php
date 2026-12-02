@@ -7,6 +7,22 @@
 // 1. Session initialisieren (VOR Token-Zugriff!)
 // ============================================================================
 
+// Sitzungscookie (PHPSESSID) wie die Token-Cookies absichern -- die Sitzung
+// traegt keine Anmeldung, aber Meldungen und das Einmal-Token des Anmeldeimports:
+//   httponly         kein Zugriff per Skript
+//   samesite=Strict  wird von fremden Seiten nie mitgesendet
+//   secure           nur bei direkt in diesem Apache terminiertem HTTPS -- wie
+//                    BaseController::istHttps(), nie mit isset() bestimmen
+//   use_strict_mode  PHP uebernimmt keine vom Client erfundene Sitzungs-ID
+// Abweichung von ClaudeCodePatterns/index-example.php, bewusst.
+session_set_cookie_params([
+    'lifetime' => 0,
+    'path'     => '/',
+    'secure'   => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on',
+    'httponly' => true,
+    'samesite' => 'Strict',
+]);
+ini_set('session.use_strict_mode', '1');
 session_start();
 
 // ============================================================================
