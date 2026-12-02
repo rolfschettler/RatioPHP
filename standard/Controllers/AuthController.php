@@ -139,11 +139,20 @@ class AuthController extends BaseController
     }
 
     /**
-     * GET/POST /logout -- Abmelden, beide Cookies loeschen.
+     * POST /logout -- Abmelden, beide Cookies loeschen.
      * Zurueck zur Startseite des Portals, aus dem abgemeldet wurde.
+     *
+     * Nur POST: Ein Link oder ein Bild auf einer fremden Seite soll niemanden
+     * abmelden koennen. Ein GET meldet nicht ab, sondern fuehrt zur Startseite.
+     * Das Portal steht weiter in ?portal= (die Formulare haengen es an die Action).
      */
     public function logout(): void
     {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            $this->redirect(Portal::start(Portal::name((string)($_GET['portal'] ?? ''))));
+            return;
+        }
+
         setcookie('jwt_token', '', ['expires' => time() - 3600, 'path' => '/', 'samesite' => 'Strict', 'secure' => $this->istHttps(), 'httponly' => true]);
         setcookie('jwt_user',  '', ['expires' => time() - 3600, 'path' => '/', 'samesite' => 'Strict', 'secure' => $this->istHttps(), 'httponly' => false]);
 

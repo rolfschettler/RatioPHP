@@ -739,6 +739,40 @@ Nach dem Login werden ZWEI Cookies gesetzt:
 | `jwt_token` | JWT-Token | `true` | API-Authentifizierung, sicher gegen XSS |
 | `jwt_user` | Benutzername | `false` | Anzeige im Header (kein sensitiver Inhalt) |
 
+### CSRF-Schutz: Herkunftspruefung im Router
+
+Ein schreibender Request (alles ausser GET, HEAD, OPTIONS) muss von dieser
+Anwendung kommen. `Router::pruefeHerkunft()` prueft das als Erstes in
+`dispatch()`, vor jeder Route -- auch vor `/login` und der Registrierung.
+Zweite Linie hinter `SameSite=Strict` am Token-Cookie; ein Token in jedem
+Formular ist dafuer **nicht** noetig und wird nicht eingebaut.
+
+| Header | Ergebnis |
+|---|---|
+| `Sec-Fetch-Site: same-origin` oder `none` | durchgelassen |
+| `Sec-Fetch-Site: same-site` oder `cross-site` | 403 (same-site = z.B. andere Subdomain) |
+| kein `Sec-Fetch-Site`, `Origin` = eigener Host (Host und Port, Schema egal) | durchgelassen |
+| kein `Sec-Fetch-Site`, `Origin` fremd, `null` oder ohne Host | 403 |
+| weder `Sec-Fetch-Site` noch `Origin` | durchgelassen -- kein Browser (curl, Delphi-Programm) |
+
+- `Sec-Fetch-Site` senden Browser nur ueber HTTPS und von `localhost`; bei
+  HTTP im LAN greift deshalb `Origin` gegen `HTTP_HOST`.
+- Ein Request ohne beide Header kommt nicht von einem Browser. Den
+  Token-Cookie sendet nur der Browser mit, ein Angriff ueber eine fremde Seite
+  muss also immer durch diese Pruefung.
+- Die Abweisung ist eine 403-Seite mit der Meldung „Die Anfrage kam nicht von
+  dieser Anwendung und wurde abgewiesen.“; Einzelheiten stehen im `error_log`
+  und bei `DEBUG` auf der Seite.
+- **Abmelden nur per POST:** `AuthController::logout()` meldet bei GET nicht
+  ab, sondern leitet zur Startseite. Abmelde-Stellen sind kleine Formulare
+  (`method="POST" action=".../logout?portal=..."`), keine Links.
+- Getestet im Betrieb (curl und echter Browser): fremder `Origin`, anderer Port,
+  `Origin: null`, `cross-site` und `same-site` werden mit 403 abgewiesen,
+  eigener `Origin` und Requests ohne Herkunft laufen durch.
+- Steht ein Reverse-Proxy davor und aendert den `Host`-Header, passt `Origin`
+  nicht zu `HTTP_HOST`; dann muesste die Pruefung um die erlaubten Hosts
+  erweitert werden (bisher nicht noetig).
+
 ### Das secure-Flag -- niemals mit isset() bestimmen
 
 Beide Cookies bekommen ihr `secure`-Flag aus `BaseController::istHttps()`.
@@ -968,6 +1002,12 @@ public function login(): void
 
 public function logout(): void
 {
+    // Nur POST -- ein GET meldet nicht ab (CSRF-Schutz, siehe Abschnitt Auth / Token)
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        $this->redirect('/mitarbeiter');
+        return;
+    }
+
     // Beide Cookies loeschen
     setcookie('jwt_token', '', ['expires' => time() - 3600, 'path' => '/', 'samesite' => 'Strict', 'secure' => $this->istHttps(), 'httponly' => true]);
     setcookie('jwt_user',  '', ['expires' => time() - 3600, 'path' => '/', 'samesite' => 'Strict', 'secure' => $this->istHttps(), 'httponly' => false]);
@@ -1007,9 +1047,11 @@ im `$istMitarbeiter`-Zweig ausgegeben:
             </a>
             <ul class="dropdown-menu dropdown-menu-end">
                 <li>
-                    <a class="dropdown-item" href="<?= APP_BASE ?>/logout">
-                        <i class="bi bi-box-arrow-right me-1"></i>Abmelden
-                    </a>
+                    <form method="POST" action="<?= APP_BASE ?>/logout" class="m-0">
+                        <button type="submit" class="dropdown-item">
+                            <i class="bi bi-box-arrow-right me-1"></i>Abmelden
+                        </button>
+                    </form>
                 </li>
             </ul>
         </li>
@@ -2112,11 +2154,13 @@ Ebenso weicht `core/Router.php` deutlich ab -- das Pattern kennt keine Portale:
 3. Der Auth-Redirect zeigt auf die Startseite des Portals der Route mit
    `?login=1` -- nicht auf `/login`.
 4. Routen ohne Portalangabe werden abgewiesen statt durchgelassen.
+5. `dispatch()` ruft als Erstes `pruefeHerkunft()` auf (CSRF-Schutz, siehe
+   Abschnitt **Auth / Token**, „CSRF-Schutz“) -- das Pattern kennt ihn nicht.
 
 Dazu kommt `core/Auth.php` -- eine Datei, die es im Pattern nicht gibt.
 
 Beim Uebernehmen einer neuen Pattern-Version diese fuenf Layout-Punkte und alle
-vier Router-Punkte erneut einarbeiten -- nicht das Pattern blind ueberkopieren.
+fuenf Router-Punkte erneut einarbeiten -- nicht das Pattern blind ueberkopieren.
 
 ### Layout-Variablen
 
@@ -2396,7 +2440,7 @@ protected function redirect(string $path): void
 Form-Actions und alle href-Links im View ebenfalls mit APP_BASE:
 ```html
 <form method="POST" action="<?= APP_BASE ?>/login">
-<a href="<?= APP_BASE ?>/logout">Abmelden</a>
+<form method="POST" action="<?= APP_BASE ?>/logout"><button type="submit">Abmelden</button></form>
 <a href="<?= APP_BASE ?>/">Start</a>
 ```
 

@@ -50,9 +50,11 @@ $module = [
                     </p>
                     <?php // portal=mitarbeiter ist Pflicht -- ohne den Parameter landet
                           // der Logout im Kundenportal (Default des AuthControllers). ?>
-                    <a href="<?= APP_BASE ?>/logout?portal=mitarbeiter" class="btn btn-lg fw-semibold btn-app-primary">
-                        <i class="bi bi-box-arrow-right me-1"></i>Abmelden
-                    </a>
+                    <form method="POST" action="<?= APP_BASE ?>/logout?portal=mitarbeiter" class="m-0">
+                        <button type="submit" class="btn btn-lg fw-semibold btn-app-primary">
+                            <i class="bi bi-box-arrow-right me-1"></i>Abmelden
+                        </button>
+                    </form>
 
                     <h2 class="h6 fw-bold text-uppercase text-muted mt-5 mb-3" style="letter-spacing:.06em;">Module</h2>
                     <div class="row g-3 text-start">

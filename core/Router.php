@@ -8,6 +8,8 @@
  *   - der Auth-Redirect fuehrt zur Startseite des Portals der Route,
  *     nicht fest nach /login
  *   - Portalgrenze: Praefix der Route gegen typ aus dem Token (core/Auth.php)
+ *   - Herkunftspruefung bei jedem schreibenden Request (POST usw.), siehe
+ *     pruefeHerkunft() -- CSRF-Schutz ohne Token in den Formularen
  * Beim Uebernehmen einer neuen Pattern-Version diese Punkte erneut einarbeiten.
  *
  * Praefix-Konvention (Definition der Portale: core/Portal.php):
@@ -68,6 +70,10 @@ class Router
      */
     public function dispatch(): void
     {
+        // Schreibende Requests nur von dieser Anwendung -- vor jeder Route,
+        // auch vor Login und Registrierung
+        $this->pruefeHerkunft();
+
         $uri = Anfrage::pfad();
 
         // Route nachschlagen
@@ -84,6 +90,79 @@ class Router
             // Route nicht gefunden -- Systemfehler, Seite im passenden Portal
             Fehler::seite(404, 'Die aufgerufene Seite existiert nicht.', 'Keine Route für ' . $uri);
         }
+    }
+
+    /**
+     * CSRF-Schutz: Ein schreibender Request (alles ausser GET, HEAD, OPTIONS)
+     * muss von dieser Anwendung kommen, nicht von einer fremden Seite.
+     *
+     * Zweite Linie hinter SameSite=Strict am Token-Cookie (AuthController).
+     * Ein Token in jedem Formular ist dafuer nicht noetig: Ein Browser sendet
+     * bei jedem POST, den eine Seite ausloest, die Herkunft mit, und eine
+     * fremde Seite kann diese Angabe nicht faelschen.
+     *
+     *   1. Sec-Fetch-Site (nur ueber HTTPS und von localhost gesendet):
+     *      same-origin und none sind erlaubt; same-site (z.B. eine andere
+     *      Subdomain) und cross-site werden abgewiesen.
+     *   2. Sonst Origin gegen den eigenen Host (HTTP_HOST): Host und Port
+     *      muessen passen. Das Schema zaehlt nicht -- hinter einem Proxy mit
+     *      HTTPS-Abschluss sieht PHP sonst http. 'null' wird abgewiesen.
+     *   3. Weder Sec-Fetch-Site noch Origin: kein Browser (curl, ein
+     *      Delphi-Programm). Dort gibt es keinen CSRF-Weg, der Request laeuft
+     *      durch -- der Token-Cookie wird ohnehin nur vom Browser mitgesendet.
+     *
+     * Beendet den Request mit 403, sonst kehrt die Methode zurueck.
+     */
+    private function pruefeHerkunft(): void
+    {
+        $methode = strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? 'GET'));
+        if (in_array($methode, ['GET', 'HEAD', 'OPTIONS'], true)) {
+            return;
+        }
+
+        $site = strtolower(trim((string)($_SERVER['HTTP_SEC_FETCH_SITE'] ?? '')));
+        if ($site !== '') {
+            if ($site === 'same-origin' || $site === 'none') {
+                return;
+            }
+            $this->herkunftAbgewiesen('Sec-Fetch-Site: ' . $site);
+        }
+
+        $origin = trim((string)($_SERVER['HTTP_ORIGIN'] ?? ''));
+        if ($origin === '') {
+            return;
+        }
+
+        $teile = parse_url($origin);
+        if ($origin === 'null' || !is_array($teile) || !isset($teile['host'])) {
+            $this->herkunftAbgewiesen('Origin: ' . $origin);
+        }
+
+        $eigen = parse_url('//' . (string)($_SERVER['HTTP_HOST'] ?? ''));
+        if (!is_array($eigen) || !isset($eigen['host'])) {
+            $this->herkunftAbgewiesen('Origin: ' . $origin . ', Host fehlt');
+        }
+
+        $gleicherHost = strtolower($teile['host']) === strtolower($eigen['host']);
+
+        // Port nur ohne Angabe gleichsetzen mit den Standardports -- ein
+        // anderer Port auf demselben Rechner ist eine andere Anwendung
+        $portOrigin = $teile['port'] ?? null;
+        $portEigen  = $eigen['port'] ?? null;
+        $gleicherPort = $portOrigin === $portEigen
+            || ($portOrigin === null && in_array($portEigen, [80, 443], true))
+            || ($portEigen === null && in_array($portOrigin, [80, 443], true));
+
+        if (!$gleicherHost || !$gleicherPort) {
+            $this->herkunftAbgewiesen('Origin: ' . $origin . ', Host: ' . (string)($_SERVER['HTTP_HOST'] ?? ''));
+        }
+    }
+
+    /** Beendet den Request: 403, die Einzelheiten stehen nur bei DEBUG auf der Seite. */
+    private function herkunftAbgewiesen(string $grund): never
+    {
+        error_log('ratiophp: Herkunftspruefung abgewiesen (' . ($_SERVER['REQUEST_METHOD'] ?? '') . ' ' . Anfrage::pfad() . '): ' . $grund);
+        Fehler::seite(403, 'Die Anfrage kam nicht von dieser Anwendung und wurde abgewiesen.', $grund);
     }
 
     /**
