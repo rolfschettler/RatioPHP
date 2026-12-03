@@ -1,7 +1,7 @@
 /* start.css -- Kundenportal: Startseite, Unterseiten und Logo.
    Eigene Datei, weil app.css aus den Patterns kopiert wird. */
 
-.marke-logo { height: 32px; width: auto; max-width: 180px; object-fit: contain; }
+.marke-logo { height: 80px; width: auto; max-width: 250px; object-fit: contain; }
 .app-header .navbar-brand .marke-logo { background: #fff; border-radius: .5rem; padding: 4px 8px; height: 36px; }
 
 .start { background: var(--surface-muted); min-height: 100%; padding-bottom: 2.5rem; color: var(--text-color); }
@@ -10,6 +10,11 @@
 .start-leiste { position: absolute; top: 16px; left: 16px; right: 16px; display: flex; justify-content: space-between; align-items: center; }
 .start-marke { display: flex; align-items: center; gap: .5rem; min-height: 48px; padding: 8px 14px; background: #fff; border-radius: 16px; font-weight: 700; color: var(--text-color); text-decoration: none; }
 .start-konto { height: 48px; min-width: 48px; padding: 0 16px; border: 3px solid #fff; border-radius: 999px; background: #fff; color: var(--text-color); font-weight: 700; }
+/* Schmale Handys: das Logo schrumpft, die Konto-Schaltflaeche bleibt ganz */
+/* (kein Prozentwert: er wuerde die weisse Flaeche breiter machen als das Logo) */
+.start-marke .marke-logo { max-width: min(250px, calc(100vw - 184px)); }
+.start-leiste { gap: 12px; }
+.start-konto { flex: none; }
 .start-konto.angemeldet { padding: 0; background: var(--text-color); color: #fff; font-size: 1.25rem; }
 
 .start-inhalt { position: relative; max-width: 1112px; margin: -52px auto 0; padding: 0 16px; }
