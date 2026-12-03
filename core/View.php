@@ -44,6 +44,8 @@ class View
             'toolbar'     => $data['toolbar']     ?? '',
             'pager'       => $data['pager']       ?? '',
             'content'     => $content,
+            // true = die Seite bringt ihren Kopf selbst mit (Startbildschirm)
+            'ohne_header' => $data['ohne_header'] ?? false,
         ];
 
         return self::capture(VIEW_PATH . '/layout.php', $layoutData);

@@ -33,12 +33,13 @@ $istMitarbeiter = ($portal === 'mitarbeiter');
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
           integrity="sha384-XGjxtQfXaH2tnPFa9x+ruJTuLE3Aa6LhHSWRr1XeTyhezb4abCG4ccI5AkVDxqC+" crossorigin="anonymous">
     <link rel="stylesheet" href="<?= APP_BASE ?>/public/css/app.css">
+    <link rel="stylesheet" href="<?= APP_BASE ?>/public/css/start.css">
 </head>
 <body>
 <div class="app-wrapper">
 
     <!-- HEADER -- portalabhaengige Navigation -->
-    <?php include VIEW_PATH . '/components/header.php'; ?>
+    <?php if (empty($ohne_header)) { include VIEW_PATH . '/components/header.php'; } ?>
 
     <!-- SYSTEMFEHLER -- reservierter Bereich, immer sichtbar, scrollt nie weg -->
     <?php include VIEW_PATH . '/components/systemfehler.php'; ?>

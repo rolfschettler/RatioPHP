@@ -1,0 +1,83 @@
+/* start.css -- Kundenportal: Startseite, Unterseiten und Logo.
+   Eigene Datei, weil app.css aus den Patterns kopiert wird. */
+
+.marke-logo { height: 32px; width: auto; max-width: 180px; object-fit: contain; }
+.app-header .navbar-brand .marke-logo { background: #fff; border-radius: .5rem; padding: 4px 8px; height: 36px; }
+
+.start { background: var(--surface-muted); min-height: 100%; padding-bottom: 2.5rem; color: var(--text-color); }
+
+.start-kopf { position: relative; height: 410px; background-color: var(--primary-color-light); background-size: cover; background-position: center 85%; }
+.start-leiste { position: absolute; top: 16px; left: 16px; right: 16px; display: flex; justify-content: space-between; align-items: center; }
+.start-marke { display: flex; align-items: center; gap: .5rem; min-height: 48px; padding: 8px 14px; background: #fff; border-radius: 16px; font-weight: 700; color: var(--text-color); text-decoration: none; }
+.start-konto { height: 48px; min-width: 48px; padding: 0 16px; border: 3px solid #fff; border-radius: 999px; background: #fff; color: var(--text-color); font-weight: 700; }
+.start-konto.angemeldet { padding: 0; background: var(--text-color); color: #fff; font-size: 1.25rem; }
+
+.start-inhalt { position: relative; max-width: 1112px; margin: -52px auto 0; padding: 0 16px; }
+.start-karte { background: #fff; border-radius: 28px; padding: 24px 20px; box-shadow: 0 18px 40px -22px rgba(13, 36, 56, .45); }
+.start-karte h1 { font-size: 1.75rem; font-weight: 700; letter-spacing: -.02em; }
+.start-karte p { color: #5a6779; margin-top: 6px; overflow-wrap: anywhere; }
+
+.start-schnell { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 22px; }
+.start-schnell > * { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: .85rem; font-weight: 600; text-align: center; color: var(--text-color); text-decoration: none; }
+.start-schnell i { display: grid; place-items: center; width: 60px; height: 60px; border-radius: 20px; font-size: 1.5rem; background: var(--primary-color); color: var(--on-primary); }
+.start-schnell a:hover i { background: var(--primary-color-dark); }
+.start-schnell div { color: #5a6779; }
+.start-schnell div i { background: var(--surface-muted); color: #5a6779; }
+.start-schnell small { font-weight: 400; margin-top: -6px; }
+
+.start-zutritt { display: grid; gap: 10px; margin-top: 20px; }
+.start-zutritt .btn { min-height: 52px; display: flex; align-items: center; justify-content: center; border-radius: 16px; font-weight: 700; padding: 0 24px; }
+
+.start-spalten h2 { font-size: 1.2rem; font-weight: 700; margin: 32px 4px 12px; }
+.start-liste { background: #fff; border-radius: 22px; overflow: hidden; }
+.start-zeile { display: flex; align-items: center; gap: 14px; min-height: 76px; padding: 14px 18px; color: var(--text-color); text-decoration: none; }
+.start-zeile + .start-zeile { border-top: 1px solid var(--border-color); }
+a.start-zeile:hover { background: var(--surface-muted); color: var(--text-color); }
+.start-zeile > i:first-child { font-size: 1.5rem; color: var(--primary-color-dark); }
+.start-zeile > span { flex: 1; }
+.start-zeile b { display: block; }
+.start-zeile small { color: #5a6779; }
+.start-zeile em { font-style: normal; font-size: .8rem; color: #5a6779; background: var(--surface-muted); border-radius: 999px; padding: 4px 10px; }
+
+.start a:focus-visible, .start button:focus-visible { outline: 3px solid var(--primary-color-dark); outline-offset: 2px; }
+
+@media (min-width: 992px) {
+    .start-kopf { height: 600px; }
+    .start-leiste { top: 24px; left: 24px; right: 24px; }
+    .start-inhalt { margin-top: -108px; padding: 0 24px; }
+    .start-karte { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 40px; padding: 36px 40px; }
+    .start-karte h1 { grid-column: 1; font-size: 2.5rem; }
+    .start-karte p { grid-column: 1; font-size: 1.15rem; }
+    .start-schnell, .start-zutritt { grid-column: 2; grid-row: 1 / span 2; margin: 0; }
+    .start-schnell { grid-template-columns: repeat(4, 96px); }
+    .start-zutritt { grid-auto-flow: column; }
+    .start-spalten { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+}
+
+/* ── Unterseiten (views/components/unterseite.php) ── */
+.unter { padding-bottom: 0; }
+.unter .start-kopf { height: 170px; }
+.unter .start-inhalt { max-width: 760px; margin-top: -44px; }
+.start-karte.unter-titel { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 22px; }
+.start-karte.unter-titel h1 { font-size: 1.3rem; }
+.start-karte.unter-titel p { margin-top: 0; font-size: .9rem; }
+.unter-zurueck { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 16px; background: var(--surface-muted); color: var(--primary-color-dark); font-size: 1.25rem; text-decoration: none; }
+.unter-zurueck:hover { background: var(--primary-color-light); }
+.unter-block { background: #fff; border-radius: 22px; padding: 20px; margin-top: 16px; }
+.unter-block h2 { font-size: 1.1rem; font-weight: 700; margin-bottom: 16px; }
+.unter .form-label { font-size: .85rem; font-weight: 600; color: #5a6779; margin-bottom: 4px; }
+.unter .form-control, .unter .form-select { min-height: 52px; border-radius: 14px; border: 2px solid var(--border-color); font-size: 1rem; }
+.unter .form-control:focus, .unter .form-select:focus { border-color: var(--primary-color); box-shadow: 0 0 0 3px var(--primary-color-light); }
+.unter-aktionen { position: sticky; bottom: 0; display: flex; gap: 10px; margin: 16px -16px 0; padding: 12px 16px; background: var(--surface-muted); border-top: 1px solid var(--border-color); }
+.unter-aktionen .btn { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 24px; border-radius: 16px; font-weight: 700; }
+
+@media (min-width: 992px) {
+    .unter { padding-bottom: 2.5rem; }
+    .unter .start-kopf { height: 200px; background-position: center 55%; }
+    .unter .start-inhalt { margin-top: -64px; }
+    .start-karte.unter-titel { padding: 20px 28px; }
+    .start-karte.unter-titel h1 { font-size: 2rem; }
+    .unter-block { padding: 22px 28px; }
+    .unter-aktionen { position: static; justify-content: flex-end; margin: 20px 0 0; padding: 0; border: 0; background: none; }
+    .unter-aktionen .btn { flex: none; min-width: 170px; }
+}

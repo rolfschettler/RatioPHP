@@ -29,8 +29,9 @@ class HomeController extends BaseController
     public function index(): void
     {
         $this->render('home/index', [
-            'page_title' => 'Kundenportal',
-            'portal'     => 'kunde',
+            'page_title'  => 'Kundenportal',
+            'portal'      => 'kunde',
+            'ohne_header' => true,
         ]);
     }
 

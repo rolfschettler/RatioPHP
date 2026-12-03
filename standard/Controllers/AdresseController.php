@@ -144,6 +144,7 @@ class AdresseController extends BaseController
         $this->render('adresse/index', [
             'page_title'      => 'Meine Adresse',
             'portal'          => self::PORTAL,
+            'ohne_header'     => true,
             'felder'          => self::felder(),
             'eingaben'        => $eingaben,
             'hinweis'         => $hinweis,
