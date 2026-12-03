@@ -2387,11 +2387,16 @@ update-sicher), dann in `public/img/` (Standard) und liefert sonst `null`.
 - Startseite (`home/index`) und Unterseiten des Kundenportals bringen ihren
   Kopf selbst mit: `'ohne_header' => true` im `render()`, Kopf aus
   `views/components/bildkopf.php`. Seiten ohne den Schalter behalten den Header.
+- Erfolgsmeldung fuer einen Gast auf der Startseite (= gerade registriert):
+  die Begruessungskarte wird zum Hinweis "Bitte melden Sie sich jetzt an" mit
+  Schaltflaeche "Jetzt anmelden" (`home/index`, `.start-karte-anmelden`).
 - Jede neue Unterseite des Kundenportals baut auf
   `View::komponente('unterseite', ['portal', 'titel', 'text', 'inhalt'])` auf:
   Titelkarte mit Zurueck-Pfeil, Erfolgsmeldung, Inhalt in `.unter-block`,
   Formular-Schaltflaechen in `.unter-aktionen`. Muster: `adresse/index.php`.
-  Noch im alten Aussehen: `/kunde/registrieren`.
+  `/kunde/registrieren` nutzt es ueber den Schalter `unterseite` in
+  `RegistrierungController::PORTALE`; dieselbe View rendert Mitarbeiter- und
+  Fahrerregistrierung unveraendert.
 - Funktionen der Startseite stehen im Array `$funktionen` des Views;
   `pfad => null` zeigt "bald" ohne Link. Neues Kundenmodul: dort `pfad` setzen.
 - Styles in `public/css/start.css` (nicht in `app.css`).

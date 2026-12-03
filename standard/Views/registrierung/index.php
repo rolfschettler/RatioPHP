@@ -29,12 +29,16 @@
 //                         -- Beschriftung, Pflicht und Grenzen JEDES Feldes.
 //                         Dieselben Definitionen prueft der Controller; hier
 //                         steht deshalb keine Grenze und kein Label im Klartext.
+//   $unterseite           true -> Unterseiten-Geruest des Kundenportals (Bloecke,
+//                         Bildkopf). Aendert nur das Aussehen -- Felder und
+//                         Namen sind in beiden Darstellungen dieselben.
 //
 // name1 = Vorname, name2 = Nachname bzw. Firma. Bei typ=kunde Adressdaten,
 // bei typ=fahrer das Suchkriterium fuer den PERSONALSTAMM -- in beiden Faellen
 // Pflicht, der Endpunkt lehnt leere Werte ab.
 
 use Core\Pruefung;
+use Core\View;
 
 $eingaben        = $eingaben        ?? [];
 $felder          = $felder          ?? [];
@@ -57,6 +61,26 @@ $mitBenutzername = ($usernameAus === 'eingabe');
 // Benutzername -- das Passwort kommt aus dem USERS-Block.
 $mitZugangsblock = ($mitEmail || $mitBenutzername || $mitPasswort);
 $mitKontakt      = !empty($email_optional);
+$neu             = !empty($unterseite);
+
+/** Abschnittsueberschrift in der jeweiligen Darstellung. */
+$ueberschrift = static function (string $icon, string $text) use ($neu): string {
+    return $neu
+        ? '<h2>' . $text . '</h2>'
+        : '<h2 class="h6 fw-bold mb-3" style="color:var(--primary-color-dark);"><i class="bi ' . $icon . ' me-1"></i>' . $text . '</h2>';
+};
+/** Trennung zweier Abschnitte: neuer Block bzw. Linie. */
+$trenner = $neu
+    ? "</section>\n<section class=\"unter-block\">"
+    : '<hr class="my-4" style="border-color:var(--border-color);">';
+
+/** Passwortfeld, im Unterseiten-Geruest mit Schalter zum Anzeigen. */
+$auge = static function (string $id, string $feld) use ($neu): string {
+    return !$neu ? $feld
+        : '<div class="passwort">' . $feld
+          . '<button type="button" data-zeige="' . $id . '" aria-label="Passwort anzeigen" aria-pressed="false">'
+          . '<i class="bi bi-eye"></i></button></div>';
+};
 
 /** Gibt einen Eingabewert HTML-sicher zurueck. */
 $wert = static function (string $feld) use ($eingaben): string {
@@ -74,7 +98,9 @@ $label = static function (string $feld, string $id) use ($felder): string {
 
 /** maxlength, minlength und required aus der Feld-Definition. */
 $attr = static fn(string $feld): string => Pruefung::htmlAttribute($felder, $feld);
+ob_start();
 ?>
+<?php if (!$neu): ?>
 <div class="px-3 py-5">
     <div class="container">
         <div class="row justify-content-center">
@@ -89,9 +115,10 @@ $attr = static fn(string $feld): string => Pruefung::htmlAttribute($felder, $fel
                     <h1 class="h3 fw-bold mb-1" style="color:var(--text-color);"><?= htmlspecialchars($titelText) ?></h1>
                     <p class="text-muted mb-0"><?= htmlspecialchars($untertitelText) ?></p>
                 </div>
+<?php endif; ?>
 
                 <form method="POST" action="<?= APP_BASE . $aktion ?>" id="regForm"
-                      class="p-4 rounded" style="background:var(--surface-muted);border:1px solid var(--border-color);">
+                      <?php if (!$neu): ?>class="p-4 rounded" style="background:var(--surface-muted);border:1px solid var(--border-color);"<?php endif; ?>>
 
                     <!-- Honeypot -- fuer echte Nutzer unsichtbar, nur einfache Formular-Bots fuellen es aus -->
                     <div style="position:absolute;left:-9999px;top:-9999px;" aria-hidden="true">
@@ -99,13 +126,15 @@ $attr = static fn(string $feld): string => Pruefung::htmlAttribute($felder, $fel
                         <input type="text" id="regHomepage" name="homepage" tabindex="-1" autocomplete="off">
                     </div>
 
+                    <?php if ($neu): ?>
+                    <section class="unter-block">
+                    <?php endif; ?>
+
                     <?php if ($userspruefung): ?>
                     <!-- ---------------------------------------------------- -->
                     <!-- Identitaetsnachweis -- Zugangsdaten aus USERS         -->
                     <!-- ---------------------------------------------------- -->
-                    <h2 class="h6 fw-bold mb-3" style="color:var(--primary-color-dark);">
-                        <i class="bi bi-shield-check me-1"></i>Ihre Mitarbeiter-Zugangsdaten
-                    </h2>
+                    <?= $ueberschrift('bi-shield-check', 'Ihre Mitarbeiter-Zugangsdaten') ?>
                     <div class="row g-3">
                         <div class="col-12 col-sm-6">
                             <?= $label('loginname', 'regLoginname') ?>
@@ -128,7 +157,7 @@ $attr = static fn(string $feld): string => Pruefung::htmlAttribute($felder, $fel
                         </div>
                     </div>
                     <?php if ($mitAdresse || $mitNamen || $mitZugangsblock || $mitKontakt): ?>
-                    <hr class="my-4" style="border-color:var(--border-color);">
+                    <?= $trenner ?>
                     <?php endif; ?>
                     <?php endif; ?>
 
@@ -136,7 +165,7 @@ $attr = static fn(string $feld): string => Pruefung::htmlAttribute($felder, $fel
                     <!-- ---------------------------------------------------- -->
                     <!-- Bestandskunde -- optionale Kundennummer (kennziffer)  -->
                     <!-- ---------------------------------------------------- -->
-                    <div class="mb-4">
+                    <div class="<?= $neu ? '' : 'mb-4' ?>">
                         <label for="regKennziffer" class="form-label">
                             Wenn Sie schon Kunde sind: Ihre <?= htmlspecialchars($felder['kennziffer']['bezeichnung']) ?>
                         </label>
@@ -150,6 +179,7 @@ $attr = static fn(string $feld): string => Pruefung::htmlAttribute($felder, $fel
                             Fehlermeldung ab. Feld einfach leer lassen, wenn Sie neu bei uns sind.
                         </div>
                     </div>
+                    <?php if ($neu) { echo $trenner; } ?>
 
                     <?php endif; ?>
 
@@ -157,9 +187,7 @@ $attr = static fn(string $feld): string => Pruefung::htmlAttribute($felder, $fel
                     <!-- ---------------------------------------------------- -->
                     <!-- Persoenliche Daten                                   -->
                     <!-- ---------------------------------------------------- -->
-                    <h2 class="h6 fw-bold mb-3" style="color:var(--primary-color-dark);">
-                        <i class="bi bi-person-vcard me-1"></i>Ihre Daten
-                    </h2>
+                    <?= $ueberschrift('bi-person-vcard', $neu ? 'Name' : 'Ihre Daten') ?>
 
                     <div class="row g-3">
                         <?php if ($mitAdresse): ?>
@@ -211,6 +239,12 @@ $attr = static fn(string $feld): string => Pruefung::htmlAttribute($felder, $fel
                         <?php endif; ?>
 
                         <?php if ($mitAdresse): ?>
+                        <?php if ($neu): ?>
+                    </div>
+                    <?= $trenner ?>
+                    <h2>Anschrift und Telefon</h2>
+                    <div class="row g-3">
+                        <?php endif; ?>
                         <div class="col-12">
                             <?= $label('strasse', 'regStrasse') ?>
                             <input type="text" class="form-control" id="regStrasse" name="strasse"
@@ -226,7 +260,7 @@ $attr = static fn(string $feld): string => Pruefung::htmlAttribute($felder, $fel
                             <input type="text" class="form-control" id="regOrt" name="ort"
                                    value="<?= $wert('ort') ?>"<?= $attr('ort') ?>>
                         </div>
-                        <div class="col-12 col-sm-6">
+                        <div class="col-12 <?= $neu ? '' : 'col-sm-6' ?>">
                             <?= $label('telefon1', 'regTelefon') ?>
                             <input type="tel" class="form-control" id="regTelefon" name="telefon1"
                                    value="<?= $wert('telefon1') ?>"<?= $attr('telefon1') ?>>
@@ -235,7 +269,7 @@ $attr = static fn(string $feld): string => Pruefung::htmlAttribute($felder, $fel
                     </div>
 
                     <?php if ($mitZugangsblock): ?>
-                    <hr class="my-4" style="border-color:var(--border-color);">
+                    <?= $trenner ?>
                     <?php endif; ?>
                     <?php endif; ?>
 
@@ -243,9 +277,7 @@ $attr = static fn(string $feld): string => Pruefung::htmlAttribute($felder, $fel
                     <!-- ---------------------------------------------------- -->
                     <!-- Zugangsdaten des neuen Portalkontos                  -->
                     <!-- ---------------------------------------------------- -->
-                    <h2 class="h6 fw-bold mb-3" style="color:var(--primary-color-dark);">
-                        <i class="bi bi-key me-1"></i><?= $mitAdresse ? 'Zugangsdaten' : 'Portalzugang' ?>
-                    </h2>
+                    <?= $ueberschrift('bi-key', $neu ? 'Ihr Zugang' : ($mitAdresse ? 'Zugangsdaten' : 'Portalzugang')) ?>
 
                     <div class="row g-3">
                         <?php if ($mitEmail): ?>
@@ -277,8 +309,7 @@ $attr = static fn(string $feld): string => Pruefung::htmlAttribute($felder, $fel
                         <?php if ($mitPasswort): ?>
                         <div class="col-12 col-sm-6">
                             <?= $label('password', 'regPassword') ?>
-                            <input type="password" class="form-control" id="regPassword" name="password"
-                                   <?= $attr('password') ?> autocomplete="new-password">
+                            <?= $auge('regPassword', '<input type="password" class="form-control" id="regPassword" name="password" ' . $attr('password') . ' autocomplete="new-password">') ?>
                             <div class="form-text">
                                 Mindestens <?= (int)$felder['password']['min_bytes'] ?>,
                                 h&ouml;chstens <?= (int)$felder['password']['max_bytes'] ?> Zeichen.
@@ -286,8 +317,7 @@ $attr = static fn(string $feld): string => Pruefung::htmlAttribute($felder, $fel
                         </div>
                         <div class="col-12 col-sm-6">
                             <?= $label('password_wdh', 'regPasswordWdh') ?>
-                            <input type="password" class="form-control" id="regPasswordWdh" name="password_wdh"
-                                   <?= $attr('password_wdh') ?> autocomplete="new-password">
+                            <?= $auge('regPasswordWdh', '<input type="password" class="form-control" id="regPasswordWdh" name="password_wdh" ' . $attr('password_wdh') . ' autocomplete="new-password">') ?>
                         </div>
                         <?php endif; ?>
                     </div>
@@ -298,11 +328,9 @@ $attr = static fn(string $feld): string => Pruefung::htmlAttribute($felder, $fel
                     <!-- Freiwillige Kontaktangabe                            -->
                     <!-- ---------------------------------------------------- -->
                     <?php if ($mitZugangsblock): ?>
-                    <hr class="my-4" style="border-color:var(--border-color);">
+                    <?= $trenner ?>
                     <?php endif; ?>
-                    <h2 class="h6 fw-bold mb-3" style="color:var(--primary-color-dark);">
-                        <i class="bi bi-envelope me-1"></i>Kontakt
-                    </h2>
+                    <?= $ueberschrift('bi-envelope', 'Kontakt') ?>
                     <div class="row g-3">
                         <div class="col-12">
                             <?= $label('email', 'regEmail') ?>
@@ -313,11 +341,20 @@ $attr = static fn(string $feld): string => Pruefung::htmlAttribute($felder, $fel
                     </div>
                     <?php endif; ?>
 
+                    <?php if ($neu): ?>
+                    </section>
+                    <div class="unter-aktionen">
+                        <a class="btn btn-outline-secondary" href="<?= APP_BASE . $zurueckLink ?>">Abbrechen</a>
+                        <button type="submit" class="btn btn-app-primary"><?= htmlspecialchars($titelText) ?></button>
+                    </div>
+                    <?php else: ?>
                     <button type="submit" class="btn fw-semibold w-100 btn-app-primary mt-4">
                         <i class="bi bi-person-plus me-1"></i><?= htmlspecialchars($titelText) ?>
                     </button>
+                    <?php endif; ?>
                 </form>
 
+<?php if (!$neu): ?>
                 <p class="text-center text-muted mt-4 mb-0">
                     <a href="<?= APP_BASE . $zurueckLink ?>" style="color:var(--primary-color-dark);">
                         <i class="bi bi-arrow-left me-1"></i><?= htmlspecialchars($zurueckText) ?>
@@ -327,7 +364,29 @@ $attr = static fn(string $feld): string => Pruefung::htmlAttribute($felder, $fel
         </div>
     </div>
 </div>
+<?php endif; ?>
+<?php
+$formular = ob_get_clean();
 
+echo $neu
+    ? View::komponente('unterseite', ['portal' => $portal, 'titel' => $titelText, 'text' => $untertitelText, 'inhalt' => $formular])
+    : $formular;
+?>
+
+<?php if ($neu): ?>
+<script>
+// Passwort ein- und ausblenden -- reine Anzeige
+document.querySelectorAll('[data-zeige]').forEach(function (knopf) {
+    knopf.addEventListener('click', function () {
+        var feld   = document.getElementById(knopf.dataset.zeige);
+        var zeigen = feld.type === 'password';
+        feld.type  = zeigen ? 'text' : 'password';
+        knopf.setAttribute('aria-pressed', String(zeigen));
+        knopf.firstElementChild.className = zeigen ? 'bi bi-eye-slash' : 'bi bi-eye';
+    });
+});
+</script>
+<?php endif; ?>
 <?php if ($livePruefung && $mitEmail): ?>
 <script>
 // Verfuegbarkeitspruefung der E-Mail-Adresse ueber
