@@ -2378,6 +2378,28 @@ sobald ein Baustein in mehr als einem View benoetigt wird -- ohne Rueckfrage.
 
 ---
 
+## Kundenassets und Startbildschirm
+
+`Core\Asset::url('logo'|'startbild')` sucht zuerst in `custom/assets/` (je Kunde,
+update-sicher), dann in `public/img/` (Standard) und liefert sonst `null`.
+
+- Logo immer ueber `View::komponente('marke')` -- Ersatz ist Symbol + `APP_NAME`.
+- Startseite (`home/index`) und Unterseiten des Kundenportals bringen ihren
+  Kopf selbst mit: `'ohne_header' => true` im `render()`, Kopf aus
+  `views/components/bildkopf.php`. Seiten ohne den Schalter behalten den Header.
+- Jede neue Unterseite des Kundenportals baut auf
+  `View::komponente('unterseite', ['portal', 'titel', 'text', 'inhalt'])` auf:
+  Titelkarte mit Zurueck-Pfeil, Erfolgsmeldung, Inhalt in `.unter-block`,
+  Formular-Schaltflaechen in `.unter-aktionen`. Muster: `adresse/index.php`.
+  Noch im alten Aussehen: `/kunde/registrieren`.
+- Funktionen der Startseite stehen im Array `$funktionen` des Views;
+  `pfad => null` zeigt "bald" ohne Link. Neues Kundenmodul: dort `pfad` setzen.
+- Styles in `public/css/start.css` (nicht in `app.css`).
+- Weitere Abweichungen vom Layout-Pattern: `start.css` ist eingebunden, der
+  Header ist per `$ohne_header` abschaltbar.
+
+---
+
 ## Routing
 
 `index.php` liegt direkt im Projektstamm.

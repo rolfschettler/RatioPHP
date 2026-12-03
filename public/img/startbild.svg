@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="1500" viewBox="0 0 2400 1500" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="himmel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1D3F72"/><stop offset=".45" stop-color="#5C86B8"/><stop offset=".75" stop-color="#E8B9A0"/><stop offset="1" stop-color="#F8DDB0"/>
+    </linearGradient>
+    <linearGradient id="see" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#D9B8A4"/><stop offset=".3" stop-color="#6E92B4"/><stop offset="1" stop-color="#23466B"/>
+    </linearGradient>
+    <linearGradient id="wiese" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2F5E55"/><stop offset="1" stop-color="#12302F"/>
+    </linearGradient>
+    <radialGradient id="schein">
+      <stop offset="0" stop-color="#FFF3D1" stop-opacity=".95"/><stop offset="1" stop-color="#FFF3D1" stop-opacity="0"/>
+    </radialGradient>
+    <path id="tanne" d="M0 -80 L22 -36 L10 -36 L32 4 L16 4 L40 44 L-40 44 L-16 4 L-32 4 L-10 -36 L-22 -36 Z M-5 44 H5 V62 H-5 Z"/>
+  </defs>
+
+  <rect width="2400" height="1500" fill="url(#himmel)"/>
+  <circle cx="1500" cy="640" r="300" fill="url(#schein)"/>
+  <circle cx="1500" cy="640" r="74" fill="#FFF0C9"/>
+
+  <path d="M0 760 L190 600 L330 690 L560 430 L720 590 L830 520 L1090 760 L1310 690 L1420 740 L1700 470 L1850 610 L1980 540 L2200 700 L2400 610 V900 H0Z" fill="#8593B5"/>
+  <path d="M560 430 L640 510 L600 505 L575 545 L540 500 L495 505Z M1700 470 L1775 540 L1735 538 L1705 575 L1670 530 L1630 540Z" fill="#F3E3DC"/>
+  <path d="M0 800 L260 660 L470 780 L760 640 L1050 820 L1500 800 L1790 660 L2050 780 L2260 700 L2400 760 V920 H0Z" fill="#4F6690"/>
+  <path d="M0 840 C220 770 420 860 700 830 S1100 860 1300 850 S1850 780 2100 830 S2320 820 2400 800 V940 H0Z" fill="#2F4E6E"/>
+
+  <rect y="870" width="2400" height="320" fill="url(#see)"/>
+  <g stroke="#FCE6BE" stroke-linecap="round" stroke-width="6" opacity=".75">
+    <path d="M1420 900 H1590 M1450 928 H1540 M1560 928 H1620 M1400 962 H1470 M1500 962 H1580 M1460 1004 H1550"/>
+  </g>
+  <path d="M1010 884 l34 -52 v52 z M1048 884 v-64 l40 64 z" fill="#F7F2EA"/>
+  <path d="M1000 888 h96 l-14 16 h-68z" fill="#1B2F47"/>
+
+  <path d="M0 1010 C300 930 560 1080 900 1090 S1500 1050 1800 990 S2250 960 2400 990 V1500 H0Z" fill="url(#wiese)"/>
+
+  <path d="M-40 1330 C420 1290 700 1180 1180 1180 S1900 1150 2440 1050" fill="none" stroke="#D9D4C7" stroke-width="112"/>
+  <path d="M-40 1330 C420 1290 700 1180 1180 1180 S1900 1150 2440 1050" fill="none" stroke="#46546B" stroke-width="92"/>
+  <path d="M-40 1330 C420 1290 700 1180 1180 1180 S1900 1150 2440 1050" fill="none" stroke="#F5E9C8" stroke-width="5" stroke-dasharray="34 30"/>
+
+  <g transform="translate(1110 1050)">
+    <ellipse cx="170" cy="150" rx="200" ry="12" fill="#0C1B28" opacity=".35"/>
+    <path d="M0 34 Q0 6 30 4 H292 Q330 6 346 56 L356 100 V126 Q356 138 344 138 H8 Q0 138 0 128Z" fill="#FBF8F2"/>
+    <path d="M16 26 H286 Q316 28 330 70 H16Z" fill="#1D3F72"/>
+    <path d="M70 26 V70 M126 26 V70 M182 26 V70 M238 26 V70" stroke="#FBF8F2" stroke-width="6"/>
+    <rect y="92" width="355" height="12" fill="#F5B81F"/>
+    <circle cx="72" cy="138" r="25" fill="#141C28"/><circle cx="72" cy="138" r="10" fill="#AEB8C6"/>
+    <circle cx="282" cy="138" r="25" fill="#141C28"/><circle cx="282" cy="138" r="10" fill="#AEB8C6"/>
+  </g>
+
+  <g fill="#14332F">
+    <use href="#tanne" transform="translate(150 1060) scale(1.5)"/><use href="#tanne" transform="translate(240 1090) scale(1.1)"/>
+    <use href="#tanne" transform="translate(70 1100) scale(1.2)"/><use href="#tanne" transform="translate(560 1070) scale(.9)"/>
+    <use href="#tanne" transform="translate(620 1082) scale(.7)"/><use href="#tanne" transform="translate(1930 1000) scale(1.3)"/>
+    <use href="#tanne" transform="translate(2020 1015) scale(.95)"/><use href="#tanne" transform="translate(2290 950) scale(1.2)"/>
+  </g>
+  <g fill="#0C2423">
+    <use href="#tanne" transform="translate(110 1450) scale(2.4)"/><use href="#tanne" transform="translate(280 1500) scale(2)"/>
+    <use href="#tanne" transform="translate(2180 1330) scale(2.7)"/><use href="#tanne" transform="translate(2340 1400) scale(2.2)"/>
+    <use href="#tanne" transform="translate(2010 1440) scale(1.9)"/>
+  </g>
+</svg>

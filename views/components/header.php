@@ -13,6 +13,7 @@
 // man sich befindet (?portal=..).
 
 use Core\Portal;
+use Core\View;
 
 $portal      = Portal::name($portal ?? Portal::DEFAULT);
 $portalStart = Portal::start($portal);
@@ -21,8 +22,7 @@ $logoutLink  = '/logout?portal=' . rawurlencode($portal);
 ?>
 <nav class="navbar navbar-expand-lg app-header px-3">
     <a class="navbar-brand" href="<?= APP_BASE . $portalStart ?>">
-        <i class="bi bi-grid-3x3-gap-fill"></i>
-        <?= htmlspecialchars(APP_NAME) ?>
+        <?= View::komponente('marke') ?>
     </a>
     <span class="navbar-text d-none d-lg-inline me-3"
           style="color:var(--on-primary);opacity:.75;font-size:.85rem;">
