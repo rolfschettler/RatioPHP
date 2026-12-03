@@ -1,2 +1,5 @@
 /vendor/
 *.txt
+# Kundenassets (Logo, Startbild) bleiben je Installation, nur die README ist versioniert
+/custom/assets/*
+!/custom/assets/README.md
