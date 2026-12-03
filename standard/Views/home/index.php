@@ -1,8 +1,9 @@
 <?php
 // standard/Views/home/index.php
 // Kundenportal -- Startbildschirm: Bildkopf (Logo, Konto), Begruessung,
-// Schnellzugriff und Funktionslisten. Ersetzt auf dieser Seite den Header
-// (HomeController: ohne_header). Kein Verweis auf das Mitarbeiterportal.
+// Schnellzugriff und Funktionslisten (beides nur angemeldet).
+// Ersetzt auf dieser Seite den Header (HomeController: ohne_header).
+// Kein Verweis auf das Mitarbeiterportal.
 // Reiner Content-HTML -- kein DOCTYPE, kein Layout-Include.
 
 use Core\Meldungen;
@@ -84,17 +85,19 @@ $gruppen = [
         <?php // Hier abgeholt, damit die Meldung nicht ueber dem Bild erscheint ?>
         <?= View::komponente('meldungen', ['art' => Meldungen::ERFOLG, 'klasse' => 'mt-3 mb-0', 'schliessbar' => true]) ?>
 
+        <?php // Funktionslisten nur fuer angemeldete Kunden ?>
+        <?php if ($eingeloggt): ?>
         <div class="start-spalten">
             <?php foreach ($gruppen as $ueberschrift => $keys): ?>
             <section>
                 <h2><?= $ueberschrift ?></h2>
                 <div class="start-liste">
-                    <?php foreach ($keys as $key): $f = $funktionen[$key]; $link = $eingeloggt && $f['pfad'] !== null; ?>
+                    <?php foreach ($keys as $key): $f = $funktionen[$key]; $link = $f['pfad'] !== null; ?>
                     <<?= $link ? 'a href="' . $url($f) . '"' : 'div' ?> class="start-zeile">
                         <i class="bi <?= $f['icon'] ?>"></i>
                         <span><b><?= $f['titel'] ?></b><small><?= $f['text'] ?></small></span>
-                        <?php if ($f['pfad'] === null): ?><em>bald</em>
-                        <?php elseif ($link): ?><i class="bi bi-chevron-right text-muted"></i>
+                        <?php if (!$link): ?><em>bald</em>
+                        <?php else: ?><i class="bi bi-chevron-right text-muted"></i>
                         <?php endif; ?>
                     </<?= $link ? 'a' : 'div' ?>>
                     <?php endforeach; ?>
@@ -102,5 +105,6 @@ $gruppen = [
             </section>
             <?php endforeach; ?>
         </div>
+        <?php endif; ?>
     </div>
 </div>

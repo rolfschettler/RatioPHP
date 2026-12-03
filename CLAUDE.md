@@ -2397,6 +2397,8 @@ update-sicher), dann in `public/img/` (Standard) und liefert sonst `null`.
   `/kunde/registrieren` nutzt es ueber den Schalter `unterseite` in
   `RegistrierungController::PORTALE`; dieselbe View rendert Mitarbeiter- und
   Fahrerregistrierung unveraendert.
+- Schnellzugriff und Funktionslisten der Startseite sieht nur, wer angemeldet
+  ist; Gaeste sehen Bildkopf und Begruessungskarte.
 - Funktionen der Startseite stehen im Array `$funktionen` des Views;
   `pfad => null` zeigt "bald" ohne Link. Neues Kundenmodul: dort `pfad` setzen.
 - Styles in `public/css/start.css` (nicht in `app.css`).
