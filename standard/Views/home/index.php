@@ -36,9 +36,30 @@ $gruppen = [
 
     <?= View::komponente('bildkopf', ['portal' => $portal]) ?>
 
+    <?php
+    // Erfolgsmeldung fuer einen Gast = gerade registriert, aber NICHT angemeldet.
+    // Das muss unuebersehbar sein: die Begruessungskarte selbst sagt es, statt
+    // einer Meldung darunter.
+    $neuRegistriert = !$eingeloggt && Meldungen::hat(Meldungen::ERFOLG)
+        ? array_keys(Meldungen::hole(Meldungen::ERFOLG))
+        : [];
+    ?>
     <div class="start-inhalt">
-        <section class="start-karte">
-            <?php if ($eingeloggt): ?>
+        <section class="start-karte<?= $neuRegistriert ? ' start-karte-anmelden' : '' ?>">
+            <?php if ($neuRegistriert): ?>
+            <h1>Bitte melden Sie sich jetzt an</h1>
+            <p role="status">
+                <?php foreach ($neuRegistriert as $meldung): ?>
+                <span class="start-erfolg"><i class="bi bi-check-circle-fill me-1"></i><?= htmlspecialchars($meldung) ?></span>
+                <?php endforeach; ?>
+                Sie sind noch nicht angemeldet.
+            </p>
+            <div class="start-zutritt">
+                <button type="button" class="btn btn-app-primary" data-bs-toggle="modal" data-bs-target="#loginModal">
+                    <i class="bi bi-box-arrow-in-right me-2"></i>Jetzt anmelden
+                </button>
+            </div>
+            <?php elseif ($eingeloggt): ?>
             <h1><?= $gruss ?></h1>
             <p>Was möchten Sie heute erledigen?</p>
             <nav class="start-schnell" aria-label="Schnellzugriff">

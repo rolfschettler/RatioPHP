@@ -254,6 +254,8 @@ class RegistrierungController extends BaseController
      *                    'email'     -- eingegebene E-Mail-Adresse (Kunde)
      *                    'eingabe'   -- frei gewaehlter Benutzername
      *                                   (Mitarbeiter, Fahrer)
+     *   unterseite       Darstellung im Unterseiten-Geruest des Kundenportals
+     *                    (Bildkopf statt Header). Nur Aussehen, keine Logik.
      *   erfolg           Erfolgsmeldung -- bei mitarbeiter/fahrer mit Hinweis auf
      *                    die Freischaltung (der Endpunkt legt sie gesperrt an)
      *   felder           Abweichungen von FELDER fuer diese Variante
@@ -269,8 +271,9 @@ class RegistrierungController extends BaseController
         'kunde' => [
             'portal'           => 'kunde',
             'typ'              => 'kunde',
-            'titel'            => 'Registrieren',
-            'untertitel'       => 'Legen Sie ein neues Konto an.',
+            'titel'            => 'Konto anlegen',
+            'untertitel'       => 'Einmal registrieren, danach alles an einem Ort.',
+            'unterseite'       => true,
             'zurueck_text'     => 'Zurück zur Startseite',
             'userspruefung'    => false,
             'personalstamm'    => false,
@@ -287,6 +290,7 @@ class RegistrierungController extends BaseController
             'portal'           => 'mitarbeiter',
             'typ'              => 'mitarbeiter',
             'titel'            => 'Mitarbeiter registrieren',
+            'unterseite'       => false,
             'untertitel'       => 'Legen Sie Ihren Portalzugang an.',
             'zurueck_text'     => 'Zurück zum Mitarbeiterportal',
             'userspruefung'    => true,
@@ -312,6 +316,7 @@ class RegistrierungController extends BaseController
             'portal'           => 'fahrer',
             'typ'              => 'fahrer',
             'titel'            => 'Fahrer registrieren',
+            'unterseite'       => false,
             'untertitel'       => 'Legen Sie Ihren Portalzugang an.',
             'zurueck_text'     => 'Zurück zum Fahrerportal',
             // Kein USERS-Nachweis in PHP: den Abgleich macht der Endpunkt
@@ -806,6 +811,8 @@ class RegistrierungController extends BaseController
         return [
             'page_title'           => $konfig['titel'],
             'portal'               => $konfig['portal'],
+            'unterseite'           => $konfig['unterseite'],
+            'ohne_header'          => $konfig['unterseite'],
             'titel'                => $konfig['titel'],
             'untertitel'           => $konfig['untertitel'],
             'formular_action'      => $this->aktionPfad($konfig['portal']),
